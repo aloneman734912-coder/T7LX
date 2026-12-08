@@ -94,7 +94,7 @@ public final class AnchorMacro {
                 if (state == null || !state.is(Blocks.RESPAWN_ANCHOR)) {
                     stage = Stage.PLACE;
                     anchorPos = null;
-                } else if (state.getValue(RespawnAnchorBlock.CHARGE) >= 4) {
+                } else if (state.getValue(RespawnAnchorBlock.CHARGE) > 0) {
                     select(client, anchorIndex);
                     stage = Stage.DETONATE;
                     ticks = 0;
@@ -118,7 +118,6 @@ public final class AnchorMacro {
             case WAIT_FOR_DETONATION -> {
                 if (anchorPos == null || !client.level.getBlockState(anchorPos).is(Blocks.RESPAWN_ANCHOR)) {
                     stage = Stage.WAIT_FOR_NEXT_TARGET;
-                    anchorPos = null;
                 } else if (++ticks > 12) {
                     stage = Stage.DETONATE;
                 }
@@ -128,9 +127,6 @@ public final class AnchorMacro {
                         && !hit.getBlockPos().equals(anchorPos)) {
                     stage = Stage.PLACE;
                     anchorPos = null;
-                } else if (anchorPos == null && client.hitResult instanceof BlockHitResult) {
-                    stage = Stage.PLACE;
-                }
             }
         }
     }
