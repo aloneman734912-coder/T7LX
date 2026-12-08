@@ -59,7 +59,6 @@ public final class T7LXClient implements ClientModInitializer {
             tickCrystalMacro(client);
             AnchorMacro.tick(client);
             tickAutoTotem(client);
-            LitematicaBuilder.tick(client);
         });
     }
 
