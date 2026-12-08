@@ -150,7 +150,7 @@ public final class AnchorMacro {
     }
 
     private static BlockHitResult anchorHit() {
-        return new BlockHitResult(Vec3.atCenterOf(anchorPos), Direction.UP, anchorPos, false);
+        return new BlockHitResult(Vec3.atCenterOf(anchorPos).add(0.0, 0.5, 0.0), Direction.UP, anchorPos, false);
     }
 
     private static boolean ready() {
