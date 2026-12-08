@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 public final class T7LXScreen extends Screen {
     private static final int BLUE = 0xFF39A9FF;
     private static final int PANEL = 0xF20B1424;
-    private static final int PANEL_HEIGHT = 470;
-    private boolean showCpsSlider;
+    private static final int PANEL_HEIGHT = 410;
+    private boolean showCrystalCpsSlider;
 
     public T7LXScreen() {
         super(Component.literal("T7LX"));
@@ -23,73 +23,75 @@ public final class T7LXScreen extends Screen {
         int x = (this.width - panelWidth) / 2;
         int y = (this.height - PANEL_HEIGHT) / 2;
 
+        this.addRenderableWidget(Button.builder(Component.literal("T7LX??"), button ->
+                this.minecraft.setScreen(new PasswordScreen())).bounds(x + 244, y + 10, 78, 20).build());
+
         this.addRenderableWidget(Button.builder(freecamLabel(), button -> {
             T7LXClient.toggleFreecam();
             button.setMessage(freecamLabel());
-        }).bounds(x + 18, y + 70, panelWidth - 36, 27).build());
+        }).bounds(x + 18, y + 62, panelWidth - 36, 27).build());
 
         this.addRenderableWidget(Button.builder(crystalMacroLabel(), button -> {
             T7LXClient.toggleCrystalMacro();
             button.setMessage(crystalMacroLabel());
-        }).bounds(x + 18, y + 103, panelWidth - 36, 27).build());
+        }).bounds(x + 18, y + 95, panelWidth - 36, 27).build());
 
         this.addRenderableWidget(Button.builder(autoTotemLabel(), button -> {
             T7LXClient.toggleAutoTotem();
             button.setMessage(autoTotemLabel());
-        }).bounds(x + 18, y + 136, panelWidth - 36, 27).build());
+        }).bounds(x + 18, y + 128, panelWidth - 36, 27).build());
 
         this.addRenderableWidget(Button.builder(speedMineLabel(), button -> {
             T7LXClient.toggleSpeedMine();
             button.setMessage(speedMineLabel());
-        }).bounds(x + 18, y + 169, panelWidth - 36, 27).build());
+        }).bounds(x + 18, y + 161, panelWidth - 36, 27).build());
 
         this.addRenderableWidget(Button.builder(anchorMacroLabel(), button -> {
             AnchorMacro.toggle();
             button.setMessage(anchorMacroLabel());
-        }).bounds(x + 18, y + 202, panelWidth - 36, 27).build());
+        }).bounds(x + 18, y + 194, panelWidth - 36, 27).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [-]"), button -> {
             AnchorMacro.setAnchorSlot(AnchorMacro.getAnchorSlot() == 1 ? 9 : AnchorMacro.getAnchorSlot() - 1);
             button.setMessage(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [-]"));
-        }).bounds(x + 18, y + 235, 145, 24).build());
+        }).bounds(x + 18, y + 227, 145, 24).build());
         this.addRenderableWidget(Button.builder(Component.literal("Anchor slot [+]"), button -> {
             AnchorMacro.setAnchorSlot(AnchorMacro.getAnchorSlot() == 9 ? 1 : AnchorMacro.getAnchorSlot() + 1);
             button.setMessage(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [+]"));
-        }).bounds(x + 177, y + 235, 145, 24).build());
+        }).bounds(x + 177, y + 227, 145, 24).build());
+
         this.addRenderableWidget(Button.builder(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [-]"), button -> {
             AnchorMacro.setGlowstoneSlot(AnchorMacro.getGlowstoneSlot() == 1 ? 9 : AnchorMacro.getGlowstoneSlot() - 1);
             button.setMessage(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [-]"));
-        }).bounds(x + 18, y + 264, 145, 24).build());
+        }).bounds(x + 18, y + 256, 145, 24).build());
         this.addRenderableWidget(Button.builder(Component.literal("Glowstone slot [+]"), button -> {
             AnchorMacro.setGlowstoneSlot(AnchorMacro.getGlowstoneSlot() == 9 ? 1 : AnchorMacro.getGlowstoneSlot() + 1);
             button.setMessage(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [+]"));
-        }).bounds(x + 177, y + 264, 145, 24).build());
+        }).bounds(x + 177, y + 256, 145, 24).build());
 
-        this.addRenderableWidget(Button.builder(builderModeLabel(), button -> {
-            LitematicaBuilder.toggleMode();
-            button.setMessage(builderModeLabel());
-        }).bounds(x + 18, y + 302, panelWidth - 36, 27).build());
+        this.addRenderableWidget(new AbstractSliderButton(
+                x + 18, y + 293, panelWidth - 36, 20,
+                Component.literal("Anchor CPS: " + AnchorMacro.getCps()),
+                (AnchorMacro.getCps() - 1) / 14.0) {
+            @Override
+            protected void updateMessage() {
+                this.setMessage(Component.literal("Anchor CPS: " + (1 + (int) Math.round(this.value * 14.0))));
+            }
 
-        this.addRenderableWidget(Button.builder(builderRunLabel(), button -> {
-            LitematicaBuilder.pauseOrResume();
-            button.setMessage(builderRunLabel());
-        }).bounds(x + 18, y + 335, panelWidth - 36, 27).build());
+            @Override
+            protected void applyValue() {
+                AnchorMacro.setCps(1 + (int) Math.round(this.value * 14.0));
+            }
+        });
 
-        this.addRenderableWidget(Button.builder(Component.literal("Litematica Builder: STOP"), button -> {
-            LitematicaBuilder.stop();
-            this.clearWidgets();
-            this.init();
-        }).bounds(x + 18, y + 368, panelWidth - 36, 27).build());
-
-        if (showCpsSlider) {
+        if (showCrystalCpsSlider) {
             this.addRenderableWidget(new AbstractSliderButton(
-                    x + 18, y + 420, panelWidth - 36, 20,
+                    x + 18, y + 326, panelWidth - 36, 20,
                     Component.literal("Crystal CPS: " + T7LXClient.getCrystalCps()),
                     (T7LXClient.getCrystalCps() - 1) / 39.0) {
                 @Override
                 protected void updateMessage() {
-                    int cps = 1 + (int) Math.round(this.value * 39.0);
-                    this.setMessage(Component.literal("Crystal CPS: " + cps));
+                    this.setMessage(Component.literal("Crystal CPS: " + (1 + (int) Math.round(this.value * 39.0))));
                 }
 
                 @Override
@@ -104,13 +106,12 @@ public final class T7LXScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         int x = (this.width - 340) / 2;
         int y = (this.height - PANEL_HEIGHT) / 2;
         boolean onCrystalOption = mouseX >= x + 18 && mouseX <= x + 322
-                && mouseY >= y + 103 && mouseY <= y + 130;
-        if (button == 1 && onCrystalOption) {
-            showCpsSlider = !showCpsSlider;
+                && mouseY >= y + 95 && mouseY <= y + 122;
+        if (event.button() == 1 && onCrystalOption) {
+            showCrystalCpsSlider = !showCrystalCpsSlider;
             this.clearWidgets();
             this.init();
             return true;
@@ -139,17 +140,6 @@ public final class T7LXScreen extends Screen {
                 + "  (Right-click for CPS)");
     }
 
-    private static Component builderModeLabel() {
-        return Component.literal("Litematica Mode: " + LitematicaBuilder.getMode());
-    }
-
-    private static Component builderRunLabel() {
-        String label = LitematicaBuilder.isRunning()
-                ? (LitematicaBuilder.isPaused() ? "RESUME" : "PAUSE")
-                : "START";
-        return Component.literal("Litematica Builder: " + label);
-    }
-
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int panelWidth = 340;
@@ -163,17 +153,11 @@ public final class T7LXScreen extends Screen {
                 y + 14, 0xFFFFFFFF, true);
         graphics.text(this.font, "CLIENT MOD MENU", this.width / 2 - this.font.width("CLIENT MOD MENU") / 2,
                 y + 33, 0xFF8AA9C8, true);
-        graphics.text(this.font, "Litematica: " + LitematicaBuilder.getStatus(),
-                x + 18, y + 312, 0xFFB7D5F2, true);
-        graphics.text(this.font, "Blocks placed: " + LitematicaBuilder.getPlacedCount(),
-                x + 18, y + 416, 0xFF8AA9C8, true);
-        if (showCpsSlider) {
-            graphics.text(this.font, "Adjust crystal placements per second (1-40)",
-                    x + 18, y + 444, 0xFF8AA9C8, true);
-        }
+        graphics.text(this.font, "One glowstone charge per anchor",
+                x + 18, y + 358, 0xFFB7D5F2, true);
         graphics.text(this.font, "RIGHT SHIFT  -  CLOSE MENU",
                 this.width / 2 - this.font.width("RIGHT SHIFT  -  CLOSE MENU") / 2,
-                y + 453, 0xFF8AA9C8, true);
+                y + 388, 0xFF8AA9C8, true);
     }
 
     @Override
