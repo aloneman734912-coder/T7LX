@@ -8,9 +8,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Hold right-click to place an anchor, charge it with glowstone, then wait for a new target. */
+/** Hold right-click to place, fully charge, and detonate respawn anchors. */
 public final class AnchorMacro {
-    private enum Stage { PLACE, WAIT_FOR_ANCHOR, CHARGE, WAIT_FOR_CHARGE, WAIT_FOR_NEXT_TARGET }
+    private enum Stage { PLACE, WAIT_FOR_ANCHOR, CHARGE, WAIT_FOR_CHARGE, DETONATE, WAIT_FOR_DETONATION, WAIT_FOR_NEXT_TARGET }
     private static boolean enabled;
     private static int anchorSlot = 1;
     private static int glowstoneSlot = 2;
@@ -55,11 +55,11 @@ public final class AnchorMacro {
         switch (stage) {
             case PLACE -> {
                 if (!(client.hitResult instanceof BlockHitResult hit)) return;
-                if (!client.level.getBlockState(hit.getBlockPos()).isAir()
-                        && !client.level.getBlockState(hit.getBlockPos()).canBeReplaced()) return;
+                BlockPos target = hit.getBlockPos().relative(hit.getDirection());
+                if (!client.level.getBlockState(target).canBeReplaced()) return;
                 if (!client.player.getInventory().getItem(anchorIndex).is(Items.RESPAWN_ANCHOR)) return;
                 select(client, anchorIndex);
-                anchorPos = hit.getBlockPos().relative(hit.getDirection());
+                anchorPos = target;
                 client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
                 client.player.swing(InteractionHand.MAIN_HAND);
                 stage = Stage.WAIT_FOR_ANCHOR;
@@ -70,13 +70,15 @@ public final class AnchorMacro {
                     select(client, glowstoneIndex);
                     stage = Stage.CHARGE;
                     ticks = 0;
-                } else if (++ticks > 8) {
+                } else if (++ticks > 10) {
                     stage = Stage.PLACE;
+                    anchorPos = null;
                 }
             }
             case CHARGE -> {
                 if (anchorPos == null || !client.level.getBlockState(anchorPos).is(Blocks.RESPAWN_ANCHOR)) {
                     stage = Stage.PLACE;
+                    anchorPos = null;
                     return;
                 }
                 if (!(client.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(anchorPos)) return;
@@ -89,12 +91,36 @@ public final class AnchorMacro {
             }
             case WAIT_FOR_CHARGE -> {
                 var state = anchorPos == null ? null : client.level.getBlockState(anchorPos);
-                if (state != null && state.is(Blocks.RESPAWN_ANCHOR)
-                        && state.getValue(RespawnAnchorBlock.CHARGE) > 0) {
+                if (state == null || !state.is(Blocks.RESPAWN_ANCHOR)) {
+                    stage = Stage.PLACE;
+                    anchorPos = null;
+                } else if (state.getValue(RespawnAnchorBlock.CHARGE) >= 4) {
                     select(client, anchorIndex);
-                    stage = Stage.WAIT_FOR_NEXT_TARGET;
-                } else if (++ticks > 8) {
+                    stage = Stage.DETONATE;
+                    ticks = 0;
+                } else if (++ticks > 10) {
                     stage = Stage.CHARGE;
+                }
+            }
+            case DETONATE -> {
+                if (anchorPos == null || !client.level.getBlockState(anchorPos).is(Blocks.RESPAWN_ANCHOR)) {
+                    stage = Stage.PLACE;
+                    anchorPos = null;
+                    return;
+                }
+                if (!(client.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(anchorPos)) return;
+                select(client, anchorIndex);
+                client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+                client.player.swing(InteractionHand.MAIN_HAND);
+                stage = Stage.WAIT_FOR_DETONATION;
+                ticks = 0;
+            }
+            case WAIT_FOR_DETONATION -> {
+                if (anchorPos == null || !client.level.getBlockState(anchorPos).is(Blocks.RESPAWN_ANCHOR)) {
+                    stage = Stage.WAIT_FOR_NEXT_TARGET;
+                    anchorPos = null;
+                } else if (++ticks > 12) {
+                    stage = Stage.DETONATE;
                 }
             }
             case WAIT_FOR_NEXT_TARGET -> {
@@ -102,6 +128,8 @@ public final class AnchorMacro {
                         && !hit.getBlockPos().equals(anchorPos)) {
                     stage = Stage.PLACE;
                     anchorPos = null;
+                } else if (anchorPos == null && client.hitResult instanceof BlockHitResult) {
+                    stage = Stage.PLACE;
                 }
             }
         }
