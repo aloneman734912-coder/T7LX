@@ -127,6 +127,7 @@ public final class AnchorMacro {
                         && !hit.getBlockPos().equals(anchorPos)) {
                     stage = Stage.PLACE;
                     anchorPos = null;
+                }
             }
         }
     }
