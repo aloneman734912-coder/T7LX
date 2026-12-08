@@ -43,7 +43,29 @@ public final class T7LXScreen extends Screen {
             button.setMessage(speedMineLabel());
         }).bounds(x + 18, y + 169, panelWidth - 36, 27).build());
 
-        this.addRenderableWidget(Button.builder(anchorMacroLabel(), button -> {\n            AnchorMacro.toggle();\n            button.setMessage(anchorMacroLabel());\n        }).bounds(x + 18, y + 202, panelWidth - 36, 27).build());\n\n        this.addRenderableWidget(Button.builder(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [-]"), button -> {\n            AnchorMacro.setAnchorSlot(AnchorMacro.getAnchorSlot() == 1 ? 9 : AnchorMacro.getAnchorSlot() - 1);\n            button.setMessage(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [-]"));\n        }).bounds(x + 18, y + 235, 145, 24).build());\n        this.addRenderableWidget(Button.builder(Component.literal("Anchor slot [+]"), button -> {\n            AnchorMacro.setAnchorSlot(AnchorMacro.getAnchorSlot() == 9 ? 1 : AnchorMacro.getAnchorSlot() + 1);\n            button.setMessage(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [+]"));\n        }).bounds(x + 177, y + 235, 145, 24).build());\n        this.addRenderableWidget(Button.builder(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [-]"), button -> {\n            AnchorMacro.setGlowstoneSlot(AnchorMacro.getGlowstoneSlot() == 1 ? 9 : AnchorMacro.getGlowstoneSlot() - 1);\n            button.setMessage(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [-]"));\n        }).bounds(x + 18, y + 264, 145, 24).build());\n        this.addRenderableWidget(Button.builder(Component.literal("Glowstone slot [+]"), button -> {\n            AnchorMacro.setGlowstoneSlot(AnchorMacro.getGlowstoneSlot() == 9 ? 1 : AnchorMacro.getGlowstoneSlot() + 1);\n            button.setMessage(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [+]"));\n        }).bounds(x + 177, y + 264, 145, 24).build());\n\n        this.addRenderableWidget(Button.builder(builderModeLabel(), button -> {
+        this.addRenderableWidget(Button.builder(anchorMacroLabel(), button -> {
+            AnchorMacro.toggle();
+            button.setMessage(anchorMacroLabel());
+        }).bounds(x + 18, y + 202, panelWidth - 36, 27).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [-]"), button -> {
+            AnchorMacro.setAnchorSlot(AnchorMacro.getAnchorSlot() == 1 ? 9 : AnchorMacro.getAnchorSlot() - 1);
+            button.setMessage(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [-]"));
+        }).bounds(x + 18, y + 235, 145, 24).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Anchor slot [+]"), button -> {
+            AnchorMacro.setAnchorSlot(AnchorMacro.getAnchorSlot() == 9 ? 1 : AnchorMacro.getAnchorSlot() + 1);
+            button.setMessage(Component.literal("Anchor slot: " + AnchorMacro.getAnchorSlot() + "  [+]"));
+        }).bounds(x + 177, y + 235, 145, 24).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [-]"), button -> {
+            AnchorMacro.setGlowstoneSlot(AnchorMacro.getGlowstoneSlot() == 1 ? 9 : AnchorMacro.getGlowstoneSlot() - 1);
+            button.setMessage(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [-]"));
+        }).bounds(x + 18, y + 264, 145, 24).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Glowstone slot [+]"), button -> {
+            AnchorMacro.setGlowstoneSlot(AnchorMacro.getGlowstoneSlot() == 9 ? 1 : AnchorMacro.getGlowstoneSlot() + 1);
+            button.setMessage(Component.literal("Glowstone slot: " + AnchorMacro.getGlowstoneSlot() + "  [+]"));
+        }).bounds(x + 177, y + 264, 145, 24).build());
+
+        this.addRenderableWidget(Button.builder(builderModeLabel(), button -> {
             LitematicaBuilder.toggleMode();
             button.setMessage(builderModeLabel());
         }).bounds(x + 18, y + 302, panelWidth - 36, 27).build());
@@ -96,7 +118,11 @@ public final class T7LXScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
-    private static Component anchorMacroLabel() {\n        return Component.literal("Anchor Macro: " + (AnchorMacro.isEnabled() ? "ON" : "OFF") + " (hold right-click)");\n    }\n\n    private static Component speedMineLabel() {
+    private static Component anchorMacroLabel() {
+        return Component.literal("Anchor Macro: " + (AnchorMacro.isEnabled() ? "ON" : "OFF") + " (hold right-click)");
+    }
+
+    private static Component speedMineLabel() {
         return Component.literal("T7LXs Speed mine: " + (T7LXClient.isSpeedMineEnabled() ? "ON" : "OFF") + " (8x)");
     }
 
