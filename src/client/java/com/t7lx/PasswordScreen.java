@@ -28,7 +28,7 @@ public final class PasswordScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Submit"), button -> {
             if (PASSWORD.equals(passwordInput.getValue())) {
                 accepted = true;
-                message = "Password accepted!";
+                this.minecraft.setScreen(new DonutSmpScreen());
             } else {
                 message = "Incorrect password";
                 passwordInput.setValue("");
